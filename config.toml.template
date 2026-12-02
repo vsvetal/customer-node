@@ -1,0 +1,54 @@
+# Node Config
+
+# Without 0x prefix
+node_private_key = "<REPLACE_NODE_PRIVATE_KEY>"
+node_address = "<REPLACE_NODE_ADDRESS>"
+fvn_uuid = "<REPLACE_FVN_UUID>"
+
+
+node_verifying_key = ""
+
+# Node Operational Config
+dev_mode = false
+multinode_mode = false
+replication_enable = false  # make true for production
+wb_lists_check = false  # make true for production
+whitelist_source = "whitelist_config.json"
+blacklist_source = "blacklist_config.json"
+max_size = 100
+fee_limit = 10000000
+rate_limit = 15
+time_frame_seconds = 100
+expiration_seconds = 100
+block_time = 3000
+eth_chain_id = 1066  # devnet chain_id
+
+# Network Config
+node_port = "5010"
+node_ip_address = "/ip4/0.0.0.0/tcp/5010"
+node_metadata = "metadata"
+cluster_address = "0101010101010101010101010101010101010101"
+sync_node_address = ""
+grpc_port = "0.0.0.0:50052"
+jsonrpc_port = "0.0.0.0:50051"
+validator_pool_address = "522b3294fe78d57a1d7e1c37393f11841f6a9494"
+
+# Sync Config
+sync_node_time_interval = 20  # interval in seconds. Archive node uses this to sync with boot node
+boot_nodes = ["/ip4/5.223.66.42/tcp/5010/p2p/FVN_BOOTNODE-MASTER"]    # addresses of the boot node
+archive_nodes = ["https://v2-mainnet-archive.l1x.foundation/"]  # base url of s3 bucket
+archive_snapshot_sources = ["https://v2-mainnet-archive.l1x.foundation/"]
+archive_public_key = "03aa7c205ddb5048408f48de46002c171a712613058c8ee12c73aeeed5ae016f2b"  # public key of archive node
+snapshot_time_interval = 28800  # interval in seconds. Archive node uses this to create snapshot
+disable_snapshot = false
+headers_only_sync = true  # store block headers only: no transaction execution, no state, no snapshot. Must stay above the first [section] header or it is not read.
+rpc_disable_estimate_fee = false
+db_type = 1
+
+# DB Config
+[db.Postgres]
+host = "v2_core_db"
+username = "<PLACEHOLDER_POSTGRES_USER>"
+password = "<PLACEHOLDER_POSTGRES_PASSWORD>"
+pool_size = 10
+db_name = "l1x"
