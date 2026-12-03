@@ -142,6 +142,51 @@ Run:
 docker logs -f --tail 10 v2_core_server
 ```
 
+The same output is written to `chain_data/l1x/node.log`, which survives a container restart and is
+rotated once it passes 50 MB.
+
+### What the node sends back
+
+So that a node can be helped without its owner having to read a terminal, the node reports to L1X
+on its own:
+
+- **Every five minutes**: which build it is running, the host kernel, its sync mode, its head
+  block, how much disk its database uses, how many headers it holds, and how long it has been up.
+- **After a round in which it earned no contribution**: the last 32 KB of the log above, with a
+  short reason such as `not_eligible` or `too_far_behind`. Sent when a problem starts and then at
+  most once every six hours while it lasts, so a node that stays broken does not keep uploading.
+- **When asked from the L1X dashboard**: the last 64 KB of the log.
+
+The dashboard can also ask a node to restart itself, or to move to a named new build. Both arrive
+on the reply to one of the reports above — nothing listens on your machine and nothing connects
+in. A restart is the node exiting, which Docker then brings back. A build change is the node
+writing down which build was approved; the maintenance script below fetches that build, checks it
+against the approved fingerprint and refuses anything else. You do not have to pull or restart
+anything yourself for either.
+
+Every one of these is signed with the node key already in `config.toml`, so a node can only report
+as itself. The log is the node's own output, which includes your node address, your node UUID and
+the endpoints it talks to; it does not contain your private key. If you would rather this did not
+leave your machine, say so before running the node — it cannot be turned off in the configuration,
+because a node that reports nothing cannot be diagnosed and this is how the fleet is supported.
+
+## To Keep The Node Running Unattended
+
+Run once, as root:
+
+```
+sudo ./configureAutoMaintain.sh
+```
+
+This adds a cron entry that runs `autoMaintain.sh` every thirty minutes. That script starts the
+node if it has stopped, and carries out a build change that the dashboard has approved. Without
+it, a node that stops stays stopped until somebody notices, and an approved build is never
+fetched.
+
+It does not pull on a schedule, deliberately: a fleet that pulled every half hour would take up
+whatever happened to be in this repository at the time. A pull happens only after a signed
+instruction has named a specific build, and only if the fetched build matches it.
+
 ## To Restart L1X Node 
 
 Run:
